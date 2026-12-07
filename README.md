@@ -5,7 +5,7 @@ abre e revela um conjunto de lingerie nos tons de vinho e rosé.
 
 Feita com React 19, Vite 8 e TypeScript. As animações usam [Motion](https://motion.dev) ligado ao
 scroll, e o scroll suave é do [Lenis](https://lenis.darkroom.engineering). A caixa é 3D só com CSS,
-e a lingerie é um desenho em vetor — não há imagens pesadas para carregar.
+e a lingerie é uma foto de renda com fundo transparente (WebP, cerca de 240 KB).
 
 ## Rodar
 
@@ -29,7 +29,7 @@ npm run build
 |---|---|
 | Links de Instagram, WhatsApp e e-mail (aparecem no fim, quando preenchidos) | `src/site.config.ts` |
 | Textos de cada etapa e o roteiro do scroll | `src/components/Unboxing.tsx` |
-| Desenho da lingerie | `src/components/Lingerie.tsx` |
+| Foto da lingerie (e como trocar por uma peça real) | `src/components/Lingerie.tsx` |
 | Caixa 3D (medidas, cores das faces, papel de seda) | `src/styles/box.css` |
 | Cores, tipografia e layout da página | `src/styles/base.css` |
 
@@ -44,7 +44,8 @@ Logo, cores e ícones vêm do kit de identidade (repo `logo`), sem alteração n
 - A caixa segue a embalagem do kit: tampa Vinho Profundo com o logo em Rosé Seda, fundo Vinho
   Elegante, papel de seda Rosé. Em telas pequenas a tampa usa a versão "nome", como o guia pede
   quando a assinatura cursiva ficaria ilegível.
-- Títulos em Cormorant Garamond, textos em Jost (as duas sugeridas no guia de uso).
+- Títulos em Fraunces (serifa de alto contraste, leve), textos em Jost. O guia sugere Cormorant ou
+  Playfair; a Cormorant foi descartada porque desenha o circunflexo de "você" alto demais.
 
 Quem usa o sistema com "reduzir movimento" ligado vê a caixa já aberta, sem a animação.
 # soi-ellas

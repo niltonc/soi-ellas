@@ -1,4 +1,4 @@
-import { useRef } from 'react'
+import { useRef } from "react";
 import {
   motion,
   easeInOut,
@@ -9,9 +9,9 @@ import {
   useTransform,
   type MotionStyle,
   type MotionValue,
-} from 'motion/react'
-import { contatos, site } from '../site.config'
-import { GiftBox } from './GiftBox'
+} from "motion/react";
+import { contatos } from "../site.config";
+import { GiftBox } from "./GiftBox";
 
 /**
  * Roteiro do scroll (0 → 1 ao longo da seção):
@@ -22,88 +22,119 @@ import { GiftBox } from './GiftBox'
  *  0.70  a lingerie sobe da caixa
  *  0.82  "Em breve, abriremos"
  */
-const suave = { ease: easeInOut }
+const suave = { ease: easeInOut };
 
-function useCaption(p: MotionValue<number>, entra: [number, number] | null, sai: [number, number] | null) {
-  const pontos: number[] = []
-  const opac: number[] = []
-  const desloc: number[] = []
+function useCaption(
+  p: MotionValue<number>,
+  entra: [number, number] | null,
+  sai: [number, number] | null,
+) {
+  const pontos: number[] = [];
+  const opac: number[] = [];
+  const desloc: number[] = [];
   if (entra) {
-    pontos.push(entra[0], entra[1])
-    opac.push(0, 1)
-    desloc.push(28, 0)
+    pontos.push(entra[0], entra[1]);
+    opac.push(0, 1);
+    desloc.push(28, 0);
   } else {
-    pontos.push(0)
-    opac.push(1)
-    desloc.push(0)
+    pontos.push(0);
+    opac.push(1);
+    desloc.push(0);
   }
   if (sai) {
-    pontos.push(sai[0], sai[1])
-    opac.push(1, 0)
-    desloc.push(0, -28)
+    pontos.push(sai[0], sai[1]);
+    opac.push(1, 0);
+    desloc.push(0, -28);
   }
-  const opacity = useTransform(p, pontos, opac)
-  const y = useTransform(p, pontos, desloc, { ease: easeOut })
-  const visibility = useTransform(opacity, (o) => (o < 0.01 ? 'hidden' : 'visible'))
-  return { opacity, y, visibility } as MotionStyle
+  const opacity = useTransform(p, pontos, opac);
+  const y = useTransform(p, pontos, desloc, { ease: easeOut });
+  const visibility = useTransform(opacity, (o) =>
+    o < 0.01 ? "hidden" : "visible",
+  );
+  return { opacity, y, visibility } as MotionStyle;
 }
 
 export function Unboxing() {
-  const ref = useRef<HTMLElement>(null)
-  const parado = useReducedMotion() ?? false
+  const ref = useRef<HTMLElement>(null);
+  const parado = useReducedMotion() ?? false;
 
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] })
-  const fim = useMotionValue(1)
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ["start start", "end end"],
+  });
+  const fim = useMotionValue(1);
   // Com "reduzir movimento" ligado, a cena já aparece aberta e não acompanha o scroll.
-  const p = parado ? fim : scrollYProgress
+  const p = parado ? fim : scrollYProgress;
 
   // câmera
-  const camRx = useTransform(p, [0.04, 0.34, 0.78], [60, 48, 42], suave)
-  const camRz = useTransform(p, [0.04, 0.34, 0.7], [-28, -10, 0], suave)
-  const camS = useTransform(p, [0.04, 0.34, 0.9], [0.92, 0.96, 0.8], suave)
-  const camY = useTransform(p, [0.04, 0.34, 0.56, 0.9], [0.02, 0.08, 0.3, 0.34], suave)
+  const camRx = useTransform(p, [0.04, 0.34, 0.78], [60, 48, 42], suave);
+  const camRz = useTransform(p, [0.04, 0.34, 0.7], [-28, -10, 0], suave);
+  const camS = useTransform(p, [0.04, 0.34, 0.9], [0.92, 0.96, 0.8], suave);
+  const camY = useTransform(
+    p,
+    [0.04, 0.34, 0.56, 0.9],
+    [0.02, 0.08, 0.3, 0.34],
+    suave,
+  );
 
   // tampa (em unidades da largura da caixa, e graus)
-  const lidZ = useTransform(p, [0.26, 0.36, 0.45, 0.54], [0, 0.34, 0.27, 0.125], suave)
-  const lidY = useTransform(p, [0.26, 0.36, 0.45, 0.54], [0, 0, -0.36, -0.74], suave)
-  const lidR = useTransform(p, [0.26, 0.36, 0.45, 0.54], [0, -7, -36, -68], suave)
+  const lidZ = useTransform(
+    p,
+    [0.26, 0.36, 0.45, 0.54],
+    [0, 0.34, 0.27, 0.125],
+    suave,
+  );
+  const lidY = useTransform(
+    p,
+    [0.26, 0.36, 0.45, 0.54],
+    [0, 0, -0.36, -0.74],
+    suave,
+  );
+  const lidR = useTransform(
+    p,
+    [0.26, 0.36, 0.45, 0.54],
+    [0, -7, -36, -68],
+    suave,
+  );
 
   // papel de seda: a aba direita (a do lacre) abre primeiro
-  const flapR = useTransform(p, [0.52, 0.66], [0, 1], suave)
-  const flapL = useTransform(p, [0.56, 0.7], [0, 1], suave)
+  const flapR = useTransform(p, [0.52, 0.66], [0, 1], suave);
+  const flapL = useTransform(p, [0.56, 0.7], [0, 1], suave);
 
   // lingerie
-  const rise = useTransform(p, [0.7, 0.9], [0, 1], suave)
-  const sheen = useTransform(p, [0.62, 1], [0, 1])
+  const rise = useTransform(p, [0.7, 0.9], [0, 1], suave);
 
   // luz que sai da caixa quando ela abre
-  const glow = useTransform(p, [0.3, 0.56, 0.9], [0, 0.55, 1])
+  const glow = useTransform(p, [0.3, 0.56, 0.9], [0, 0.55, 1]);
 
   const cena = {
-    '--cam-rx': camRx,
-    '--cam-rz': camRz,
-    '--cam-s': camS,
-    '--cam-y': camY,
-    '--lid-z': lidZ,
-    '--lid-y': lidY,
-    '--lid-r': lidR,
-    '--flap-r': flapR,
-    '--flap-l': flapL,
-    '--rise': rise,
-    '--sheen': sheen,
-    '--glow': glow,
-  } as unknown as MotionStyle
+    "--cam-rx": camRx,
+    "--cam-rz": camRz,
+    "--cam-s": camS,
+    "--cam-y": camY,
+    "--lid-z": lidZ,
+    "--lid-y": lidY,
+    "--lid-r": lidR,
+    "--flap-r": flapR,
+    "--flap-l": flapL,
+    "--rise": rise,
+    "--glow": glow,
+  } as unknown as MotionStyle;
 
-  const capA = useCaption(p, null, [0.09, 0.16])
-  const capB = useCaption(p, [0.2, 0.27], [0.42, 0.49])
-  const capC = useCaption(p, [0.52, 0.59], [0.7, 0.77])
-  const capD = useCaption(p, [0.82, 0.9], null)
-  const dica = useTransform(p, [0, 0.05], [1, 0])
+  const capA = useCaption(p, null, [0.09, 0.16]);
+  const capB = useCaption(p, [0.2, 0.27], [0.42, 0.49]);
+  const capC = useCaption(p, [0.52, 0.59], [0.7, 0.77]);
+  const capD = useCaption(p, [0.82, 0.9], null);
+  const dica = useTransform(p, [0, 0.05], [1, 0]);
 
-  const links = contatos()
+  const links = contatos();
 
   return (
-    <section ref={ref} className={parado ? 'unboxing is-static' : 'unboxing'} aria-label="Abertura da caixa">
+    <section
+      ref={ref}
+      className={parado ? "unboxing is-static" : "unboxing"}
+      aria-label="Abertura da caixa"
+    >
       <div className="stage">
         <motion.div className="scene" style={cena}>
           <div className="scene__glow" />
@@ -114,24 +145,37 @@ export function Unboxing() {
           <motion.div className="caption caption--abertura" style={capA}>
             <h1>Bem-vinda à ellas.</h1>
             <p>
-              {site.categorias}. A loja ainda está fechada, mas a primeira caixa já é sua
-              {parado ? ', e está aberta aqui ao lado.' : ': role a página para abrir.'}
+              Lingerie para você se sentir linda num dia comum, e não só nos
+              especiais. A loja abre em breve
+              {parado
+                ? ", e a primeira caixa já está aberta aqui ao lado."
+                : ". Enquanto isso, a primeira caixa é sua: role a página e abra."}
             </p>
           </motion.div>
 
           <motion.div className="caption" style={capB}>
             <h2>Soie &amp; soi: seda e si mesma.</h2>
-            <p>Peças escolhidas para vestir primeiro por você, e só depois pelo espelho.</p>
+            <p>
+              Renda macia, que abraça sem apertar, e um caimento que valoriza o
+              seu corpo do jeito que ele é. É isso que soie &amp; soi quer
+              dizer: a seda, e você.
+            </p>
           </motion.div>
 
           <motion.div className="caption" style={capC}>
-            <h2>Para abrir sem pressa.</h2>
-            <p>Papel de seda, cetim e renda, nos tons de vinho e rosé da casa.</p>
+            <h2>Um presente de você para você.</h2>
+            <p>
+              É assim que a sua peça chega: dobrada com cuidado. Porque abrir a
+              caixa também faz parte do prazer.
+            </p>
           </motion.div>
 
           <motion.div className="caption caption--final" style={capD}>
             <h2>Em breve, abriremos.</h2>
-            <p>A loja online está quase pronta. Volte logo: a próxima caixa pode ser a sua.</p>
+            <p>
+              Estamos nos últimos ajustes para receber você. A próxima caixa a
+              ser aberta pode ser a sua.
+            </p>
             {links.length > 0 && (
               <ul className="contatos">
                 {links.map((c) => (
@@ -152,5 +196,5 @@ export function Unboxing() {
         </motion.p>
       </div>
     </section>
-  )
+  );
 }

@@ -13,8 +13,7 @@
   --vinho-sombra: #2a060d;
   --blush-sombra: #c59a9a;
 
-  /* A Cormorant desenha o circunflexo bem alto: evite ê, â e ô nos títulos. */
-  --titulo: 'Cormorant Garamond Variable', 'Cormorant Garamond', Georgia, serif;
+  --titulo: 'Fraunces Variable', 'Fraunces', Georgia, serif;
   --texto: 'Jost Variable', 'Jost', system-ui, sans-serif;
 
   --margem: clamp(1.5rem, 6vw, 6.5rem);
@@ -122,24 +121,26 @@ a {
 .caption h1,
 .caption h2 {
   font-family: var(--titulo);
-  font-weight: 300;
-  line-height: 0.96;
-  letter-spacing: -0.015em;
+  font-weight: 220;
+  /* corpo óptico de título e terminais macios, que conversam com as letras do logo */
+  font-variation-settings: 'opsz' 144, 'SOFT' 100, 'WONK' 0;
+  line-height: 1;
+  letter-spacing: -0.022em;
   color: var(--rose-seda);
   text-wrap: balance;
 }
 
 .caption h1 {
-  font-size: clamp(3.1rem, 6.3vw, 6.75rem);
+  font-size: clamp(2.8rem, 5.4vw, 5.8rem);
 }
 
 .caption h2 {
-  font-size: clamp(2.7rem, 5.3vw, 5.6rem);
+  font-size: clamp(2.4rem, 4.5vw, 4.8rem);
 }
 
 .caption p {
   margin-top: clamp(1.1rem, 2vw, 1.9rem);
-  max-width: 31ch;
+  max-width: 34ch;
   font-size: clamp(1.05rem, 1.3vw, 1.3rem);
   color: var(--blush);
   text-wrap: pretty;
@@ -269,11 +270,11 @@ a {
   }
 
   .caption h1 {
-    font-size: clamp(2.6rem, 11.5vw, 4rem);
+    font-size: clamp(2.3rem, 10vw, 3.5rem);
   }
 
   .caption h2 {
-    font-size: clamp(2.4rem, 10.5vw, 3.6rem);
+    font-size: clamp(2.1rem, 9vw, 3.2rem);
   }
 
   .caption p {
