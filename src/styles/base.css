@@ -333,6 +333,13 @@ a {
   display: none;
 }
 
+/* sem balanço nem inclinação para quem pediu menos movimento */
+.is-static .scene {
+  --sway: 0 !important;
+  --px: 0 !important;
+  --py: 0 !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .caption--abertura h1,
   .caption--abertura p,

@@ -1,12 +1,15 @@
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   motion,
   easeInOut,
   easeOut,
   useMotionValue,
+  useMotionValueEvent,
   useReducedMotion,
   useScroll,
+  useSpring,
   useTransform,
+  useVelocity,
   type MotionStyle,
   type MotionValue,
 } from "motion/react";
@@ -19,7 +22,7 @@ import { GiftBox } from "./GiftBox";
  *  0.06  a câmera sobe e a caixa gira de frente
  *  0.26  a tampa levanta e vai se apoiar atrás da caixa
  *  0.52  o papel de seda abre
- *  0.70  a lingerie sobe da caixa
+ *  0.68  a lingerie sobe da caixa: primeiro o sutiã, logo depois a calcinha
  *  0.82  "Em breve, abriremos"
  */
 const suave = { ease: easeInOut };
@@ -101,8 +104,39 @@ export function Unboxing() {
   const flapR = useTransform(p, [0.52, 0.66], [0, 1], suave);
   const flapL = useTransform(p, [0.56, 0.7], [0, 1], suave);
 
-  // lingerie
-  const rise = useTransform(p, [0.7, 0.9], [0, 1], suave);
+  // lingerie: cada peça sobe no seu tempo, com mola — passa um pouco do ponto e assenta, como tecido
+  const mola = { stiffness: 70, damping: 8, mass: 0.7 };
+  const riseA = useSpring(useTransform(p, [0.68, 0.86], [0, 1], suave), mola);
+  const riseB = useSpring(useTransform(p, [0.73, 0.91], [0, 1], suave), mola);
+  const sutia = useTransform(riseA, (v) => Math.max(0, v));
+  const calcinha = useTransform(riseB, (v) => Math.max(0, v));
+
+  // balanço: o tecido atrasa em relação ao scroll e oscila até parar
+  const velocidade = useVelocity(scrollYProgress);
+  const sway = useSpring(
+    useTransform(velocidade, [-0.5, 0, 0.5], [9, 0, -9], { clamp: true }),
+    { stiffness: 55, damping: 6, mass: 0.8 },
+  );
+
+  // o mouse inclina as peças (só em telas com mouse)
+  const alvoX = useMotionValue(0);
+  const alvoY = useMotionValue(0);
+  const px = useSpring(alvoX, { stiffness: 60, damping: 14 });
+  const py = useSpring(alvoY, { stiffness: 60, damping: 14 });
+  useEffect(() => {
+    if (parado) return;
+    const mover = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") return;
+      alvoX.set((e.clientX / window.innerWidth) * 2 - 1);
+      alvoY.set((e.clientY / window.innerHeight) * 2 - 1);
+    };
+    window.addEventListener("pointermove", mover, { passive: true });
+    return () => window.removeEventListener("pointermove", mover);
+  }, [parado, alvoX, alvoY]);
+
+  // a flutuação contínua só liga depois que a lingerie sai da caixa
+  const [solta, setSolta] = useState(false);
+  useMotionValueEvent(sutia, "change", (v) => setSolta(v > 0.04));
 
   // luz que sai da caixa quando ela abre
   const glow = useTransform(p, [0.3, 0.56, 0.9], [0, 0.55, 1]);
@@ -117,7 +151,12 @@ export function Unboxing() {
     "--lid-r": lidR,
     "--flap-r": flapR,
     "--flap-l": flapL,
-    "--rise": rise,
+    "--rise": sutia,
+    "--rise-a": sutia,
+    "--rise-b": calcinha,
+    "--sway": sway,
+    "--px": px,
+    "--py": py,
     "--glow": glow,
   } as unknown as MotionStyle;
 
@@ -136,7 +175,10 @@ export function Unboxing() {
       aria-label="Abertura da caixa"
     >
       <div className="stage">
-        <motion.div className="scene" style={cena}>
+        <motion.div
+          className={solta ? "scene is-solta" : "scene"}
+          style={cena}
+        >
           <div className="scene__glow" />
           <GiftBox />
         </motion.div>
