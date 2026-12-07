@@ -1,0 +1,369 @@
+/* A caixa em 3D. Medidas proporcionais à caixa M do kit (24 × 18 × 6 cm).
+   A pose inteira vem das variáveis abaixo, que o Unboxing.tsx atualiza com o scroll. */
+
+.scene {
+  /* tamanho */
+  --w: min(32vw, 54svh, 520px);
+  --d: calc(var(--w) * 0.75);
+  --h: calc(var(--w) * 0.27);
+  --lip: calc(var(--w) * 0.014);
+  --lh: calc(var(--h) * 0.44);
+  --bed: calc(var(--h) * 0.3);
+
+  /* pose inicial (caixa fechada), caso o JavaScript ainda não tenha rodado */
+  --cam-rx: 60;
+  --cam-rz: -28;
+  --cam-s: 0.86;
+  --cam-y: 0.02;
+  --lid-z: 0;
+  --lid-y: 0;
+  --lid-r: 0;
+  --flap-l: 0;
+  --flap-r: 0;
+  --rise: 0;
+  --sheen: 0;
+  --glow: 0;
+
+  /* papel de seda amassado: ruído + luz, desenhado uma vez como imagem */
+  --seda: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='520' height='390'%3E%3Cfilter id='p' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.010 .016' numOctaves='4' seed='4'/%3E%3CfeDiffuseLighting lighting-color='%23EFDAD4' surfaceScale='4.2' diffuseConstant='1.1'%3E%3CfeDistantLight azimuth='230' elevation='63'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E");
+  --seda-2: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='390'%3E%3Cfilter id='p' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.014 .011' numOctaves='4' seed='11'/%3E%3CfeDiffuseLighting lighting-color='%23EFDAD4' surfaceScale='3.6' diffuseConstant='1.12'%3E%3CfeDistantLight azimuth='215' elevation='64'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E");
+
+  position: relative;
+  display: grid;
+  place-items: center;
+  perspective: calc(var(--w) * 3.6);
+  perspective-origin: 50% 42%;
+}
+
+.scene__glow {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: calc(var(--w) * 2.3);
+  aspect-ratio: 1;
+  translate: -50% -46%;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgb(239 218 212 / 0.2),
+    rgb(143 33 46 / 0.2) 42%,
+    transparent 72%
+  );
+  opacity: var(--glow);
+  pointer-events: none;
+}
+
+.box {
+  position: relative;
+  width: var(--w);
+  height: var(--d);
+  transform-style: preserve-3d;
+  transform: translateY(calc(var(--cam-y) * var(--w))) scale(var(--cam-s)) rotateX(calc(var(--cam-rx) * 1deg))
+    rotateZ(calc(var(--cam-rz) * 1deg));
+  will-change: transform;
+}
+
+.box div {
+  position: absolute;
+}
+
+/* sombra no chão */
+.box__shadow {
+  inset: -9% -7% -12% -7%;
+  transform: translate3d(3%, 5%, 0);
+  background: radial-gradient(closest-side, rgb(18 2 6 / 0.8) 40%, rgb(18 2 6 / 0) 100%);
+  filter: blur(calc(var(--w) * 0.035));
+}
+
+/* ——— fundo da caixa: Vinho Elegante ——— */
+
+.base {
+  inset: 0;
+  transform-style: preserve-3d;
+}
+
+.base__floor {
+  inset: 0;
+  background: #4a0915;
+}
+
+.wall {
+  transform-style: preserve-3d;
+  box-shadow: 0 0 0 0.75px #5a0c1c;
+}
+
+/* forro de papel de seda, do lado de dentro de cada parede */
+.wall::before {
+  content: '';
+  position: absolute;
+  inset: 0 2px;
+  transform: translateZ(-1.5px);
+}
+
+.wall--front {
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: var(--h);
+  transform-origin: 50% 100%;
+  transform: rotateX(-90deg);
+  background: linear-gradient(to bottom, #7a1428, var(--vinho-elegante) 30%, #570b1a);
+}
+.wall--front::before {
+  background: linear-gradient(to bottom, #d8bbb5, #c9a9a4);
+}
+
+.wall--back {
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: var(--h);
+  transform-origin: 50% 0;
+  transform: rotateX(90deg);
+  background: #4d0a18;
+}
+.wall--back::before {
+  background: linear-gradient(to top, var(--rose-seda), #e3c9c3);
+}
+
+.wall--left {
+  left: 0;
+  top: 0;
+  width: var(--h);
+  height: 100%;
+  transform-origin: 0 50%;
+  transform: rotateY(-90deg);
+  background: linear-gradient(to left, #84172c, #6f1024 30%, #5c0c1c);
+}
+.wall--left::before {
+  inset: 2px 0;
+  background: linear-gradient(to left, #dcc0ba, #cfb0aa);
+}
+
+.wall--right {
+  right: 0;
+  top: 0;
+  width: var(--h);
+  height: 100%;
+  transform-origin: 100% 50%;
+  transform: rotateY(90deg);
+  background: linear-gradient(to right, #651023, #540a19 30%, #460814);
+}
+.wall--right::before {
+  inset: 2px 0;
+  background: linear-gradient(to right, #ecd5cf, #e0c5bf);
+}
+
+/* ——— por dentro ——— */
+
+.bed {
+  inset: 1.5px;
+  transform: translateZ(var(--bed));
+  background:
+    radial-gradient(closest-side, rgb(239 218 212 / 0) 60%, rgb(120 60 62 / 0.28) 100%),
+    var(--seda) center / cover,
+    var(--rose-seda);
+}
+
+.lingerie-shadow {
+  left: 12%;
+  top: 14%;
+  width: 76%;
+  height: 76%;
+  transform: translateZ(calc(var(--bed) + 1px)) scale(calc(1 - var(--rise) * 0.12));
+  background: radial-gradient(closest-side, rgb(58 10 20 / 0.5), rgb(58 10 20 / 0) 100%);
+  filter: blur(calc(var(--w) * 0.03));
+  opacity: calc(var(--rise) * 0.85);
+}
+
+.lingerie {
+  left: 9%;
+  top: 9%;
+  width: 82%;
+  height: 82%;
+  transform: translateZ(calc(var(--bed) + 3px + var(--rise) * var(--w) * 0.26))
+    rotateX(calc(var(--rise) * var(--cam-rx) * -0.8deg)) scale(calc(1 + var(--rise) * 0.08));
+}
+
+.lingerie__art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 calc(var(--w) * 0.006) calc(var(--w) * 0.008) rgb(58 10 20 / 0.42));
+}
+
+.lingerie__sheen {
+  transform: translateX(calc(20px + var(--sheen) * 300px)) rotate(20deg);
+  transform-origin: 0 150px;
+}
+
+.lingerie__sheen--calcinha {
+  transform: translateX(calc(60px + var(--sheen) * 200px)) rotate(20deg);
+}
+
+/* abas do papel de seda: duas dobras de cada lado, para o papel enrolar ao abrir */
+.flap {
+  top: 1.5px;
+  bottom: 1.5px;
+  width: 28%;
+  transform-style: preserve-3d;
+  background:
+    var(--seda-2) center / cover,
+    var(--rose-seda);
+}
+
+.flap--left {
+  left: 1.5px;
+  transform-origin: 0 50%;
+  transform: translateZ(calc(var(--h) - 4px)) rotateY(calc(var(--flap-l) * -110deg));
+}
+
+.flap--right {
+  right: 1.5px;
+  transform-origin: 100% 50%;
+  transform: translateZ(calc(var(--h) - 2px)) rotateY(calc(var(--flap-r) * 110deg));
+  background-position: 30% 60%;
+}
+
+.flap__tip {
+  top: 0;
+  bottom: 0;
+  width: 100%;
+  transform-style: preserve-3d;
+  background:
+    linear-gradient(to right, rgb(120 60 62 / 0.14), rgb(120 60 62 / 0) 22%),
+    var(--seda-2) 80% 20% / cover,
+    var(--rose-seda);
+}
+
+.flap--left .flap__tip {
+  left: calc(100% - 0.5px);
+  transform-origin: 0 50%;
+  transform: rotateY(calc(var(--flap-l) * -28deg));
+}
+
+.flap--right .flap__tip {
+  right: calc(100% - 0.5px);
+  transform-origin: 100% 50%;
+  transform: rotateY(calc(var(--flap-r) * 28deg));
+  background:
+    linear-gradient(to left, rgb(120 60 62 / 0.14), rgb(120 60 62 / 0) 22%),
+    var(--seda-2) 10% 70% / cover,
+    var(--rose-seda);
+}
+
+/* lacre com o monograma */
+.seal {
+  top: 50%;
+  left: 0;
+  width: calc(var(--w) * 0.15);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  transform: translateZ(1px);
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--vinho-profundo);
+  box-shadow: 0 1px 2px rgb(58 10 20 / 0.5);
+  color: var(--rose-seda);
+  backface-visibility: hidden;
+}
+
+.seal svg {
+  width: 74%;
+  height: auto;
+}
+
+/* ——— tampa: Vinho Profundo com o logo em Rosé Seda ——— */
+
+.lid {
+  inset: calc(var(--lip) * -1);
+  transform-style: preserve-3d;
+  transform: translateY(calc(var(--lid-y) * var(--w))) translateZ(calc(var(--h) + 1px + var(--lid-z) * var(--w)))
+    rotateX(calc(var(--lid-r) * 1deg));
+}
+
+.lid__top {
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(140deg, #4c101d 0%, var(--vinho-profundo) 46%, #300810 100%);
+  box-shadow:
+    inset 0 0 0 1px rgb(239 218 212 / 0.09),
+    0 0 0 0.75px #300810;
+  color: var(--rose-seda);
+}
+
+.lid__logo {
+  position: static;
+  width: 60%;
+  height: auto;
+}
+
+.lid__logo--nome {
+  display: none;
+}
+
+.lid__skirt {
+  box-shadow: 0 0 0 0.75px #2b060c;
+}
+
+.lid__skirt--front {
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: var(--lh);
+  transform-origin: 50% 100%;
+  transform: rotateX(90deg);
+  background: linear-gradient(to top, #34090f, #2b060c);
+}
+
+.lid__skirt--back {
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: var(--lh);
+  transform-origin: 50% 0;
+  transform: rotateX(-90deg);
+  background: #26050a;
+}
+
+.lid__skirt--left {
+  left: 0;
+  top: 0;
+  width: var(--lh);
+  height: 100%;
+  transform-origin: 0 50%;
+  transform: rotateY(90deg);
+  background: linear-gradient(to right, #43101b, #380a13);
+}
+
+.lid__skirt--right {
+  right: 0;
+  top: 0;
+  width: var(--lh);
+  height: 100%;
+  transform-origin: 100% 50%;
+  transform: rotateY(-90deg);
+  background: #29060b;
+}
+
+/* ——— telas estreitas ——— */
+
+@media (max-width: 860px) {
+  .scene {
+    --w: min(62vw, 34svh);
+    perspective-origin: 50% 36%;
+  }
+
+  /* abaixo do tamanho mínimo da versão principal, o guia pede a versão "nome" */
+  .lid__logo--principal {
+    display: none;
+  }
+
+  .lid__logo--nome {
+    display: block;
+    width: 64%;
+  }
+}
